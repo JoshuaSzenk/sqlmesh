@@ -1,0 +1,26 @@
+# --- Gateway Connection ---
+gateways:
+  postgres:
+    connection:
+      type: postgres
+      host: localhost
+      user: postgres
+      password: password
+      port: 5435
+      database: sqlmesh_db
+
+default_gateway: postgres
+
+# --- Model Defaults ---
+model_defaults:
+  dialect: postgres
+  start: 2026-12-20 # Start date for backfill history
+  cron: '@daily' # Run models daily at 12am UTC (can override per model)
+
+# --- Linting Rules ---
+linter:
+  enabled: true
+  rules:
+    - ambiguousorinvalidcolumn
+    - invalidselectstarexpansion
+    - noambiguousprojections
