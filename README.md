@@ -2,6 +2,8 @@
 
 Lokales SQLMesh-Projekt für den Einstieg in modellbasierte Transformationen, `dev`/`prod`-Umgebungen und Datenvalidierung.
 
+Referenz: [SQLMesh Documentation](https://sqlmesh.readthedocs.io/en/stable/)
+
 ## Projektstruktur
 
 ```text
