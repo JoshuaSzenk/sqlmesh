@@ -130,7 +130,7 @@ MODEL (
 SELECT
   person_id,
   gender,
-  age,
+  age,.sql 
   occupation,
   sleep_duration,
   quality_of_sleep,
@@ -146,3 +146,33 @@ WHERE quality_of_sleep >= 6;
 ```bash
 sqlmesh plan dev
 ```
+
+## 4. Umsetzung Stufe 4: `sqlmesh_occupation_counts`
+
+### Was gemacht wurde und wieso
+* **Aufbau auf Stufe 3:** Das Model aggregiert die 148 Datensätze aus `sqlmesh.filter_good_sleep_quality` auf Berufsebene (`occupation`, `anzahl`).
+* **CTE statt `WHERE`:** `counts_by_occupation` kapselt `COUNT(*)` und `GROUP BY occupation`, die äußere Abfrage sortiert absteigend nach Anzahl und danach nach Beruf.
+* **Ergebnis:** Nach `sqlmesh plan dev` (`y`) steht die Sicht unter `sqlmesh__dev.occupation_counts` im Virtual Layer bereit.
+
+### Code: `models/sqlmesh_occupation_counts.sql`
+
+```sql
+MODEL (
+  name sqlmesh.occupation_counts,
+  kind FULL
+);
+
+WITH counts_by_occupation AS (
+  SELECT
+    occupation,
+    COUNT(*) AS anzahl
+  FROM sqlmesh.filter_good_sleep_quality
+  GROUP BY occupation
+)
+SELECT
+  occupation,
+  anzahl
+FROM counts_by_occupation
+ORDER BY anzahl DESC, occupation;
+```
+
