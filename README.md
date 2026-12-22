@@ -9,6 +9,7 @@ Referenz: [SQLMesh Documentation](https://sqlmesh.readthedocs.io/en/stable/)
 ```text
 sqlmesh/
 ├── docs/
+│   └── dataset-hochladen.md
 │   └── get-started.md
 ├── models/
 ├── audits/
@@ -24,3 +25,4 @@ sqlmesh/
 ## Dokumentation
 
 - Weiter zur Schritt-für-Schritt-Übersicht in [get-started.md](./get-started.md).
+- Weiter zu Schritt-für-Schritt-Übersicht in [dataset-hochladen.md](./dataset-hochladen.md).
