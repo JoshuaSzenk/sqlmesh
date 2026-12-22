@@ -2,6 +2,16 @@
 
 Dokumentation aller bisherigen Schritte im Repository `sqlmesh` (Stand: 22. Dezember 2026).
 
+## Inhaltsverzeichnis
+
+* [1. Ausgangslage & Dataset](#1-ausgangslage--datenset)
+* [2. Git-Konfiguration](#2-git-konfiguration)
+* [3. pgAdmin-Verbindung einrichten](#3-pgadmin-verbindung-einrichten)
+* [4. Schema `raw` & Tabelle anlegen](#4-schema-raw--tabelle-anlegen)
+* [5. 5. CSV-Datei hochladen (`\copy`) & prüfen](#5-csv-datei-hochladen-copy--prüfen)
+
+---
+
 ## 1. Ausgangslage & Datenset
 - **Rohdaten-Datei:** von Kaggle - Sleep Health and Lifestyle Dataset
 - **Spaltenanzahl:** **10 Spalten**
@@ -63,5 +73,3 @@ Dokumentation aller bisherigen Schritte im Repository `sqlmesh` (Stand: 22. Deze
   docker exec -i sqlmesh-postgres psql -U postgres -d sqlmesh_db \
     -c "SELECT COUNT(*) AS row_count FROM raw.sleep_health_lifestyle;"
   ```
-- In pgAdmin unter `sqlmesh_db → Schemas → raw → Tables → sleep_health_lifestyle` die 10 Spalten kontrolliert und per `SELECT * FROM "raw".sleep_health_lifestyle LIMIT 100;` eine Stichprobe der Daten gesichtet.
-- Hinweis zur Ansicht: `postgres` ist die Systemdatenbank; die übrigen Schemas neben `raw` gehören zu SQLMesh und wurden für den Import nicht verändert.
