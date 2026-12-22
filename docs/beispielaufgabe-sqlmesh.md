@@ -176,4 +176,4 @@ SELECT
 FROM counts_by_occupation
 ORDER BY anzahl DESC, occupation;
 ```
-
+ 
