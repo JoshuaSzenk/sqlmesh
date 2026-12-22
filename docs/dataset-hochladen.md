@@ -3,8 +3,8 @@
 Dokumentation aller bisherigen Schritte im Repository `sqlmesh` (Stand: 22. Dezember 2026).
 
 ## 1. Ausgangslage & Datenset
-- **Rohdaten-Datei:** `data/raw/Sleep_health_and_lifestyle_dataset.csv`
-- **Spaltenanzahl:** **10 Spalten** (nicht 12 oder 13 wie teils in Originalbeschreibungen erwähnt)
+- **Rohdaten-Datei:** von Kaggle - Sleep Health and Lifestyle Dataset
+- **Spaltenanzahl:** **10 Spalten**
 - **Spalten im CSV:**
   1. `Person ID`
   2. `Gender`
@@ -16,12 +16,12 @@ Dokumentation aller bisherigen Schritte im Repository `sqlmesh` (Stand: 22. Deze
   8. `Stress Level`
   9. `BMI Category`
   10. `Blood Pressure`
-- **Bekannte Fehlerursache beim früheren Versuch:** Ein `CREATE TABLE` mit 13 Spalten passte nicht zur Datei und brach beim Import (u. a. bei `heart_rate`) ab.
+- **Bekannte Fehlerursache beim früheren Versuch:** In Kaggle wird oben geschrieben 400 Zeilen und 13 Spalten, aber es sind nur 10 Spalten in der csv-Datei.
 
 ## 2. Git-Konfiguration
-- `.gitignore` so konfiguriert, dass `data/raw/` und `*.csv` ignoriert werden.
+- `.gitignore` so konfiguriert, dass csv-Datei nicht angezeigt wird.
 - Git-Index von zuvor getrackten Rohdaten bereinigt.
-- `docker-compose.yml` nach der Volume-Erweiterung committet:
+- `docker-compose.yml` nach der Volume-Erweiterung (damit nicht jedes mal Server neu verbinden in pgadmin) committet:
   ```bash
   cd ~/git/sqlmesh
   git add docker-compose.yml
