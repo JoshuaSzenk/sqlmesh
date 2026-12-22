@@ -73,3 +73,5 @@ Dokumentation aller bisherigen Schritte im Repository `sqlmesh` (Stand: 22. Deze
   docker exec -i sqlmesh-postgres psql -U postgres -d sqlmesh_db \
     -c "SELECT COUNT(*) AS row_count FROM raw.sleep_health_lifestyle;"
   ```
+
+
