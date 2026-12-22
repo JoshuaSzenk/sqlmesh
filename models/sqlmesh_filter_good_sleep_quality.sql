@@ -1,5 +1,5 @@
 MODEL (
-  name sqlmesh.filter_poor_sleep_quality,
+  name sqlmesh.filter_good_sleep_quality,
   kind FULL
 );
 
@@ -15,4 +15,4 @@ SELECT
   bmi_category,
   blood_pressure
 FROM sqlmesh.filter_non_normal_bmi
-WHERE quality_of_sleep <= 4;
+WHERE quality_of_sleep >= 6;

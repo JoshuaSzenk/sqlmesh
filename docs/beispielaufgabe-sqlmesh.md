@@ -3,7 +3,8 @@
 ## Inhaltsverzeichnis
 
 * [1. Umsetzung Stufe 1: `sqlmesh_age_over_29`](#1-umsetzung-stufe-1-sqlmesh_age_over_29)
-* [2. Umsetzung Stufe 2: `flt_non_normal_bmi`](#2-umsetzung-stufe-2-flt_non_normal_bmi)
+* [2. Umsetzung Stufe 2: `filter_non_normal_bmi`](#2-umsetzung-stufe-2-filter_non_normal_bmi)
+* [3. Umsetzung Stufe 3 (Anpassung): `sqlmesh_filter_good_sleep_quality`](#3-umsetzung-stufe-3-anpassung-sqlmesh_filter_good_sleep_quality)
 
 ---
 
@@ -72,20 +73,20 @@ Da SQLMesh im Virtual Layer Views verwendet, liegt das Ergebnis nicht unter *Tab
 SELECT * FROM sqlmesh__dev.sqlmesh_age_over_29;
 ```
 
-## 2. Umsetzung Stufe 2: `flt_non_normal_bmi`
+## 2. Umsetzung Stufe 2: `filter_non_normal_bmi`
 
 ### Was gemacht wurde und wieso
-Für die zweite Stufe wurde die Datei `models/flt_non_normal_bmi.sql` im Ordner `models/` angelegt.
+Für die zweite Stufe wurde die Datei `models/filter_non_normal_bmi.sql` im Ordner `models/` angelegt.
 
 * **Warum als eigenes Model auf `sqlmesh.sqlmesh_age_over_29`?** So bleibt die Filterlogik modular im DAG nachvollziehbar: Stufe 2 arbeitet nur auf den bereits altersgefilterten 355 Zeilen und muss den Altersfilter nicht wiederholen.
 * **Warum `kind FULL`?** Konsistent zu Stufe 1: SQLMesh erzeugt im Hintergrund eine physische Tabelle und legt im Virtual Layer (`sqlmesh__dev`) eine View darauf an.
 * **Warum `LOWER(TRIM(bmi_category)) NOT IN ('normal', 'normal weight')`?** Schließt beide erwarteten Normalgewichts-Labels aus und fängt zugleich abweichende Groß-/Kleinschreibung oder versehentliche Leerzeichen ab.
 
-### Code: `models/flt_non_normal_bmi.sql`
+### Code: `models/filter_non_normal_bmi.sql`
 
 ```sql
 MODEL (
-  name sqlmesh.flt_non_normal_bmi,
+  name sqlmesh.filter_non_normal_bmi,
   kind FULL
 );
 
@@ -111,3 +112,37 @@ sqlmesh plan dev
 
 Nach dem Backfill (`y`) ist die Sicht unter `sqlmesh_db` → `Schemas` → `sqlmesh__dev` → `Sichten` → `flt_non_normal_bmi` einsehbar.
 
+## 3. Umsetzung Stufe 3 (Anpassung): `sqlmesh_filter_good_sleep_quality`
+
+### Was gemacht wurde und wieso
+* **Filter-Schwellenwert angepasst:** In `models/sqlmesh_filter_good_sleep_quality.sql` wurde die Bedingung von `quality_of_sleep <= 4` auf `quality_of_sleep >= 6` geändert.
+* **Grund für die Änderung:** Nach den vorgelagerten Stufen (`sqlmesh_age_over_29` und `filter_non_normal_bmi`, 153 Zeilen) blieben bei `<= 4` nur noch 2 Datensätze übrig. Durch `>= 6` steigt die Treffermenge auf **148 Zeilen**, sodass die nachfolgende Aggregation in Stufe 4 (`mart_occupation_counts`) eine belastbare Verteilung über mehrere Berufe liefert.
+* **SQLMesh-Verhalten (`sqlmesh plan dev`):** Die Änderung wurde als `Directly Modified (Breaking)` erkannt, per Full Refresh (`1/1`) neu gebackfillt und der Virtual Layer (`5/5`) aktualisiert.
+
+### Code: `models/sqlmesh_filter_good_sleep_quality.sql`
+
+```sql
+MODEL (
+  name sqlmesh.filter_good_sleep_quality,
+  kind FULL
+);
+
+SELECT
+  person_id,
+  gender,
+  age,
+  occupation,
+  sleep_duration,
+  quality_of_sleep,
+  physical_activity_level,
+  stress_level,
+  bmi_category,
+  blood_pressure
+FROM sqlmesh.filter_non_normal_bmi
+WHERE quality_of_sleep >= 6;
+```
+
+### Ausführen & Prüfen
+```bash
+sqlmesh plan dev
+```

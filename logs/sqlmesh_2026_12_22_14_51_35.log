@@ -1,0 +1,2 @@
+2026-12-22 14:51:35,953 - MainThread - sqlmesh.core.config.connection - INFO - Creating new DuckDB adapter for in-memory database (connection.py:520)
+2026-12-22 14:51:36,118 - MainThread - root - INFO - Shutting down the event dispatcher (dispatcher.py:159)

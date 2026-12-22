@@ -1,5 +1,5 @@
 MODEL (
-  name sqlmesh.flt_non_normal_bmi,
+  name sqlmesh.filter_non_normal_bmi,
   kind FULL
 );
 
