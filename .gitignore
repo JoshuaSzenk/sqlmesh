@@ -1,4 +1,8 @@
 .venv/
-__pyache__/
+__pycache__/
 *.pyc
 .DS_Store
+
+# Rohdaten
+data/raw/
+*.csv
