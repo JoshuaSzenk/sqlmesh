@@ -1,0 +1,76 @@
+2026-12-22 14:10:46,667 - MainThread - sqlmesh.core.config.connection - INFO - Creating new DuckDB adapter for in-memory database (connection.py:520)
+2026-12-22 14:10:49,375 - MainThread - sqlmesh.core.plan.evaluator - INFO - Evaluating plan stage CreateSnapshotRecordsStage (evaluator.py:125)
+2026-12-22 14:10:49,397 - MainThread - sqlmesh.core.plan.evaluator - INFO - Evaluating plan stage PhysicalLayerSchemaCreationStage (evaluator.py:125)
+2026-12-22 14:10:49,398 - ThreadPoolExecutor-1_0 - sqlmesh.core.snapshot.evaluator - INFO - Creating schema 'sqlmesh_db.sqlmesh__sqlmesh' (evaluator.py:1506)
+2026-12-22 14:10:49,399 - ThreadPoolExecutor-1_1 - sqlmesh.core.snapshot.evaluator - INFO - Creating schema 'sqlmesh_db.sqlmesh__sqlmesh_example' (evaluator.py:1506)
+2026-12-22 14:10:49,448 - ThreadPoolExecutor-1_0 - sqlmesh.core.engine_adapter.base - INFO - Executing SQL: /* SQLMESH_PLAN: a9e586bc4d614cd8a7065041a92d274a */ CREATE SCHEMA IF NOT EXISTS "sqlmesh__sqlmesh" (base.py:2705)
+2026-12-22 14:10:49,449 - ThreadPoolExecutor-1_1 - sqlmesh.core.engine_adapter.base - INFO - Executing SQL: /* SQLMESH_PLAN: a9e586bc4d614cd8a7065041a92d274a */ CREATE SCHEMA IF NOT EXISTS "sqlmesh__sqlmesh_example" (base.py:2705)
+2026-12-22 14:10:49,452 - MainThread - sqlmesh.core.plan.evaluator - INFO - Evaluating plan stage BackfillStage (evaluator.py:125)
+2026-12-22 14:10:49,454 - ThreadPoolExecutor-2_0 - sqlmesh.core.snapshot.evaluator - INFO - Listing data objects in schema sqlmesh_db.sqlmesh__sqlmesh (evaluator.py:1674)
+2026-12-22 14:10:49,471 - ThreadPoolExecutor-2_0 - sqlmesh.core.engine_adapter.base - INFO - Executing SQL: /* SQLMESH_PLAN: a9e586bc4d614cd8a7065041a92d274a */ SELECT current_catalog (base.py:2705)
+2026-12-22 14:10:49,513 - ThreadPoolExecutor-3_0 - sqlmesh.core.snapshot.evaluator - INFO - Evaluating snapshot SnapshotId<"sqlmesh_db"."sqlmesh"."sqlmesh_age_over_29": 2650384427> (evaluator.py:748)
+2026-12-22 14:10:49,528 - ThreadPoolExecutor-3_0 - sqlmesh.core.snapshot.evaluator - INFO - Inserting data for snapshot SnapshotId<"sqlmesh_db"."sqlmesh"."sqlmesh_age_over_29": 2650384427> (evaluator.py:1002)
+2026-12-22 14:10:49,531 - ThreadPoolExecutor-3_0 - sqlmesh.core.snapshot.evaluator - INFO - Inserting batch (2026-12-20 00:00:00, 2026-12-22 00:00:00) into sqlmesh_db.sqlmesh__sqlmesh.sqlmesh__sqlmesh_age_over_29__4267367285' (evaluator.py:1034)
+2026-12-22 14:10:49,533 - ThreadPoolExecutor-3_0 - sqlmesh.core.engine_adapter.base - INFO - Executing SQL: /* SQLMESH_PLAN: a9e586bc4d614cd8a7065041a92d274a */ SELECT "attname" AS "column_name", "pg_catalog".format_type("atttypid", "atttypmod") AS "data_type" FROM "pg_catalog"."pg_attribute" JOIN "pg_catalog"."pg_class" ON "pg_class"."oid" = "attrelid" JOIN "pg_catalog"."pg_namespace" ON "pg_namespace"."oid" = "relnamespace" WHERE ("attnum" > 0 AND NOT "attisdropped" AND "relname" = 'sqlmesh__sqlmesh_age_over_29__4267367285') AND "nspname" = 'sqlmesh__sqlmesh' (base.py:2705)
+2026-12-22 14:10:49,536 - ThreadPoolExecutor-3_0 - sqlmesh.core.engine_adapter.base - INFO - Executing SQL: /* SQLMESH_PLAN: a9e586bc4d614cd8a7065041a92d274a */ CREATE TABLE IF NOT EXISTS "sqlmesh__sqlmesh"."sqlmesh__sqlmesh_age_over_29__4267367285" AS SELECT "Person ID" AS "person_id", "Gender" AS "gender", "Age" AS "age", "Occupation" AS "occupation", "Sleep Duration" AS "sleep_duration", "Quality of Sleep" AS "quality_of_sleep", "Physical Activity Level" AS "physical_activity_level", "Stress Level" AS "stress_level", "BMI Category" AS "bmi_category", "Blood Pressure" AS "blood_pressure" FROM "sqlmesh_db"."raw"."sleep_health_lifestyle" AS "sleep_health_lifestyle" WHERE "Age" > 29 (base.py:2705)
+2026-12-22 14:10:49,540 - MainThread - sqlmesh.core.scheduler - INFO - Execution failed for node EvaluateNode(snapshot_name='"sqlmesh_db"."sqlmesh"."sqlmesh_age_over_29"', interval=(1797724800000, 1797897600000), batch_index=0) (scheduler.py:647)
+Traceback (most recent call last):
+  File "/Users/joshuaszenk/git/sqlmesh/.venv/lib/python3.12/site-packages/sqlmesh/utils/concurrency.py", line 84, in _process_node
+    self.fn(node)
+  File "/Users/joshuaszenk/git/sqlmesh/.venv/lib/python3.12/site-packages/sqlmesh/core/scheduler.py", line 539, in run_node
+    execute_node(node)
+  File "/Users/joshuaszenk/git/sqlmesh/.venv/lib/python3.12/site-packages/sqlmesh/core/scheduler.py", line 578, in execute_node
+    audit_results = self.evaluate(
+                    ^^^^^^^^^^^^^^
+  File "/Users/joshuaszenk/git/sqlmesh/.venv/lib/python3.12/site-packages/sqlmesh/core/scheduler.py", line 234, in evaluate
+    wap_id = self.snapshot_evaluator.evaluate(
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/joshuaszenk/git/sqlmesh/.venv/lib/python3.12/site-packages/sqlmesh/core/snapshot/evaluator.py", line 192, in evaluate
+    result = self._evaluate_snapshot(
+             ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/joshuaszenk/git/sqlmesh/.venv/lib/python3.12/site-packages/sqlmesh/core/snapshot/evaluator.py", line 868, in _evaluate_snapshot
+    self._render_and_insert_snapshot(
+  File "/Users/joshuaszenk/git/sqlmesh/.venv/lib/python3.12/site-packages/sqlmesh/core/snapshot/evaluator.py", line 1091, in _render_and_insert_snapshot
+    apply(query_or_df, index)
+  File "/Users/joshuaszenk/git/sqlmesh/.venv/lib/python3.12/site-packages/sqlmesh/core/snapshot/evaluator.py", line 1040, in apply
+    evaluation_strategy.insert(
+  File "/Users/joshuaszenk/git/sqlmesh/.venv/lib/python3.12/site-packages/sqlmesh/core/snapshot/evaluator.py", line 2520, in insert
+    self._replace_query_for_model(model, table_name, query_or_df, render_kwargs, **kwargs)
+  File "/Users/joshuaszenk/git/sqlmesh/.venv/lib/python3.12/site-packages/sqlmesh/core/snapshot/evaluator.py", line 2251, in _replace_query_for_model
+    self.adapter.replace_query(
+  File "/Users/joshuaszenk/git/sqlmesh/.venv/lib/python3.12/site-packages/sqlmesh/core/engine_adapter/shared.py", line 350, in internal_wrapper
+    return func(*list_args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/joshuaszenk/git/sqlmesh/.venv/lib/python3.12/site-packages/sqlmesh/core/engine_adapter/base.py", line 563, in replace_query
+    return self._create_table_from_source_queries(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/joshuaszenk/git/sqlmesh/.venv/lib/python3.12/site-packages/sqlmesh/core/engine_adapter/base.py", line 975, in _create_table_from_source_queries
+    self._create_table(
+  File "/Users/joshuaszenk/git/sqlmesh/.venv/lib/python3.12/site-packages/sqlmesh/core/engine_adapter/base.py", line 1022, in _create_table
+    self.execute(
+  File "/Users/joshuaszenk/git/sqlmesh/.venv/lib/python3.12/site-packages/sqlmesh/core/engine_adapter/base.py", line 2682, in execute
+    self._execute(sql, track_rows_processed, **kwargs)
+  File "/Users/joshuaszenk/git/sqlmesh/.venv/lib/python3.12/site-packages/sqlmesh/core/engine_adapter/base.py", line 2714, in _execute
+    self.cursor.execute(sql, **kwargs)
+psycopg2.errors.UndefinedColumn: column "Person ID" does not exist
+LINE 1: ...lmesh__sqlmesh_age_over_29__4267367285" AS SELECT "Person ID...
+                                                             ^
+
+
+The above exception was the direct cause of the following exception:
+
+sqlmesh.utils.concurrency.NodeExecutionFailedError: Execution failed for node EvaluateNode(snapshot_name='"sqlmesh_db"."sqlmesh"."sqlmesh_age_over_29"', interval=(1797724800000, 1797897600000), batch_index=0)
+2026-12-22 14:10:49,546 - MainThread - sqlmesh.core.context - INFO - Plan application failed. (context.py:2058)
+Traceback (most recent call last):
+  File "/Users/joshuaszenk/git/sqlmesh/.venv/lib/python3.12/site-packages/sqlmesh/core/context.py", line 2050, in apply
+    self._apply(plan, circuit_breaker)
+  File "/Users/joshuaszenk/git/sqlmesh/.venv/lib/python3.12/site-packages/sqlmesh/core/context.py", line 2885, in _apply
+    self._scheduler.create_plan_evaluator(self).evaluate(
+  File "/Users/joshuaszenk/git/sqlmesh/.venv/lib/python3.12/site-packages/sqlmesh/core/plan/evaluator.py", line 107, in evaluate
+    self._evaluate_stages(plan_stages, plan)
+  File "/Users/joshuaszenk/git/sqlmesh/.venv/lib/python3.12/site-packages/sqlmesh/core/plan/evaluator.py", line 128, in _evaluate_stages
+    handler(stage, plan)
+  File "/Users/joshuaszenk/git/sqlmesh/.venv/lib/python3.12/site-packages/sqlmesh/core/plan/evaluator.py", line 267, in visit_backfill_stage
+    raise PlanError("Plan application failed.")
+sqlmesh.utils.errors.PlanError: Plan application failed.
+2026-12-22 14:10:49,546 - MainThread - root - INFO - Shutting down the event dispatcher (dispatcher.py:159)
