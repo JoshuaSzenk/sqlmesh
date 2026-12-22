@@ -1,5 +1,12 @@
 # Beispielaufgabe: Mehrstufige SQLMesh-Pipeline
 
+## Inhaltsverzeichnis
+
+* [1. Umsetzung Stufe 1: `sqlmesh_age_over_29`](#1-umsetzung-stufe-1-sqlmesh_age_over_29)
+* [2. Umsetzung Stufe 2: `flt_non_normal_bmi`](#2-umsetzung-stufe-2-flt_non_normal_bmi)
+
+---
+
 ## Ausgangslage
 Wie in `dataset-hochgeladen.md` dokumentiert, wurde das Dataset `raw.sleep_health_lifestyle` (374 Zeilen, 10 Spalten) über PostgreSQL 18 (`sqlmesh-postgres`, Port `5435`) in die Datenbank geladen und per pgAdmin 4 (Port `5050`) gegengeprüft. Die Anbindung von SQLMesh (inklusive `postgres`-Dialekt und strikten Linter-Regeln) ist in `config.yaml` hinterlegt, während die Infrastruktur über `docker-compose.yml` mit persistenten Named Volumes läuft.
 
@@ -16,7 +23,7 @@ raw.sleep_health_lifestyle (374 Zeilen)
                     └── 4. Occupation auswerten (Anzahl verbleibender Berufe)
 ```
 
-## Umsetzung Stufe 1: `sqlmesh_age_over_29`
+## 1. Umsetzung Stufe 1: `sqlmesh_age_over_29`
 
 ### Was gemacht wurde und wieso
 Statt ein SQL-Statement direkt in pgAdmin auszuführen, wurde für die erste Stufe eine eigene Datei `models/sqlmesh_age_over_29.sql` im SQLMesh-Projektordner angelegt.
@@ -64,3 +71,43 @@ Da SQLMesh im Virtual Layer Views verwendet, liegt das Ergebnis nicht unter *Tab
 ```sql
 SELECT * FROM sqlmesh__dev.sqlmesh_age_over_29;
 ```
+
+## 2. Umsetzung Stufe 2: `flt_non_normal_bmi`
+
+### Was gemacht wurde und wieso
+Für die zweite Stufe wurde die Datei `models/flt_non_normal_bmi.sql` im Ordner `models/` angelegt.
+
+* **Warum als eigenes Model auf `sqlmesh.sqlmesh_age_over_29`?** So bleibt die Filterlogik modular im DAG nachvollziehbar: Stufe 2 arbeitet nur auf den bereits altersgefilterten 355 Zeilen und muss den Altersfilter nicht wiederholen.
+* **Warum `kind FULL`?** Konsistent zu Stufe 1: SQLMesh erzeugt im Hintergrund eine physische Tabelle und legt im Virtual Layer (`sqlmesh__dev`) eine View darauf an.
+* **Warum `LOWER(TRIM(bmi_category)) NOT IN ('normal', 'normal weight')`?** Schließt beide erwarteten Normalgewichts-Labels aus und fängt zugleich abweichende Groß-/Kleinschreibung oder versehentliche Leerzeichen ab.
+
+### Code: `models/flt_non_normal_bmi.sql`
+
+```sql
+MODEL (
+  name sqlmesh.flt_non_normal_bmi,
+  kind FULL
+);
+
+SELECT
+  person_id,
+  gender,
+  age,
+  occupation,
+  sleep_duration,
+  quality_of_sleep,
+  physical_activity_level,
+  stress_level,
+  bmi_category,
+  blood_pressure
+FROM sqlmesh.sqlmesh_age_over_29
+WHERE LOWER(TRIM(bmi_category)) NOT IN ('normal', 'normal weight');
+```
+
+### Ausführen
+```bash
+sqlmesh plan dev
+```
+
+Nach dem Backfill (`y`) ist die Sicht unter `sqlmesh_db` → `Schemas` → `sqlmesh__dev` → `Sichten` → `flt_non_normal_bmi` einsehbar.
+
