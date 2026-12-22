@@ -5,6 +5,7 @@
 * [1. Umsetzung Stufe 1: `sqlmesh_age_over_29`](#1-umsetzung-stufe-1-sqlmesh_age_over_29)
 * [2. Umsetzung Stufe 2: `filter_non_normal_bmi`](#2-umsetzung-stufe-2-filter_non_normal_bmi)
 * [3. Umsetzung Stufe 3 (Anpassung): `sqlmesh_filter_good_sleep_quality`](#3-umsetzung-stufe-3-anpassung-sqlmesh_filter_good_sleep_quality)
+* [4. Umsetzung Stufe 4: `sqlmesh_occupation_counts`](#4-umsetzung-stufe-4-sqlmesh_occupation_counts)
 
 ---
 
