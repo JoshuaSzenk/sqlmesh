@@ -8,6 +8,7 @@ Dokumentation des Imports und der SQLMesh-Pipeline im Repository `sqlmesh` (Stan
 * [2. Umsetzung Stufe 2: `football_competitive_matches`](#2-umsetzung-stufe-2-football_competitive_matches)
 * [3. Umsetzung Stufe 3: `football_match_outcomes`](#3-umsetzung-stufe-3-football_match_outcomes)
 * [4. Umsetzung Stufe 4: `football_team_matches`](#4-umsetzung-stufe-4-football_team_matches)
+* [5. Umsetzung Stufe 5: `football_team_summary`](#5-umsetzung-stufe-5-football_team_summary)
 
 ---
 
@@ -204,3 +205,35 @@ SELECT
     ELSE 'DRAW'
   END AS result
 FROM sqlmesh.football_match_outcomes;
+```
+
+## 5. Umsetzung Stufe 5: `football_team_summary`
+
+### Was gemacht wurde und wieso
+Für die fünfte und letzte Stufe wurde die Datei `models/kaggle-football-results/football_team_summary.sql` angelegt.
+
+* **Warum als eigenes Model auf `sqlmesh.football_team_matches`?** Dank der Team-Normalisierung aus Stufe 4 steht jedes Team einheitlich in der Spalte `team`. Die Aggregation pro Team lässt sich dadurch sauber mit `GROUP BY team` berechnen und liefert eine kompakte Übersichtstabelle (`303 rows`).
+* **Warum `COUNT(*) FILTER (WHERE ...)`?** PostgreSQL unterstützt die `FILTER`-Klausel direkt bei Aggregatfunktionen. Dadurch lassen sich Siege (`WIN`), Unentschieden (`DRAW`) und Niederlagen (`LOSS`) deutlich kürzer und lesbarer zählen als mit verschachtelten `SUM(CASE WHEN ... END)`-Konstrukten.
+* **Warum keine Punkte?** Da es sich um eine reine Gesamtstatistik über verschiedene Turniere und Zeiträume handelt, wird bewusst auf eine Punktewertung verzichtet. Stattdessen werden nur die absoluten Kennzahlen (`matches_played`, `wins`, `draws`, `losses`, `goals_for`, `goals_against`) ausgegeben und nach Anzahl der Spiele und Siege sortiert.
+* **Warum `kind FULL`?** Konsistent zu den vorherigen Stufen: SQLMesh speichert eine physische Tabelle im Hintergrund und aktualisiert die View im Virtual Layer (`sqlmesh__dev`).
+
+### Code: `models/kaggle-football-results/football_team_summary.sql`
+
+```sql
+MODEL (
+  name sqlmesh.football_team_summary,
+  kind FULL
+);
+
+SELECT
+  team,
+  COUNT(*) AS matches_played,
+  COUNT(*) FILTER (WHERE result = 'WIN') AS wins,
+  COUNT(*) FILTER (WHERE result = 'DRAW') AS draws,
+  COUNT(*) FILTER (WHERE result = 'LOSS') AS losses,
+  SUM(goals_for) AS goals_for,
+  SUM(goals_against) AS goals_against
+FROM sqlmesh.football_team_matches
+GROUP BY team
+ORDER BY matches_played DESC, wins DESC, team ASC;
+```

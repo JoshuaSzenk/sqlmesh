@@ -17,7 +17,9 @@ sqlmesh/
 │   ├── kaggle-football-results/
 │   │   ├── football_competitive_matches.sql
 │   │   ├── football_match_outcomes.sql
-│   │   └── football_matches_modern.sql
+│   │   ├── football_matches_modern.sql
+│   │   ├── football_team_matches.sql
+│   │   ├── football_team_summary.sql
 │   └── kaggle-sleep-health-and-lifestyle/
 │       ├── sqlmesh_age_over_29.sql
 │       ├── sqlmesh_filter_good_sleep_quality.sql
