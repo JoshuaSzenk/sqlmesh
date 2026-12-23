@@ -9,9 +9,9 @@ Referenz: [SQLMesh Documentation](https://sqlmesh.readthedocs.io/en/stable/)
 ```text
 sqlmesh/
 ├── docs/
-│   └── beispielaufgabe-sqlmesh.md
 │   └── dataset-hochladen.md
 │   └── get-started.md
+│   └── kaggle-dataset-aufgabe.md
 ├── models/
 │   ├── sqlmesh_age_over_29.sql
 │   ├── sqlmesh_filter_good_sleep_quality.sql
@@ -31,4 +31,4 @@ sqlmesh/
 
 - Weiter zur Schritt-für-Schritt-Übersicht in [get-started.md](./get-started.md).
 - Weiter zu Schritt-für-Schritt-Übersicht in [dataset-hochladen.md](./dataset-hochladen.md).
-- Weiter zu Schritt-für-Schritt-Übersicht in [beispielaufgabe-sqlmesh.md](./dbeispielaufgabe-sqlmesh.md).
+- Weiter zu Schritt-für-Schritt-Übersicht in [kaggle-dataset-aufgabe.md](./kaggle-dataset-aufgabe.md).
