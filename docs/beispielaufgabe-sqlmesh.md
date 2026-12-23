@@ -79,7 +79,7 @@ SELECT * FROM sqlmesh__dev.sqlmesh_age_over_29;
 ### Was gemacht wurde und wieso
 Für die zweite Stufe wurde die Datei `models/filter_non_normal_bmi.sql` im Ordner `models/` angelegt.
 
-* **Warum als eigenes Model auf `sqlmesh.sqlmesh_age_over_29`?** So bleibt die Filterlogik modular im DAG nachvollziehbar: Stufe 2 arbeitet nur auf den bereits altersgefilterten 355 Zeilen und muss den Altersfilter nicht wiederholen.
+* **Warum als eigenes Model auf `sqlmesh.sqlmesh_age_over_29`?** So bleibt die Filterlogik im Pipeline-Ablauf (Abhängigkeitsgraph/DAG) sauber getrennt und nachvollziehbar: Stufe 2 arbeitet nur auf den bereits altersgefilterten 355 Zeilen und muss den Altersfilter nicht wiederholen.
 * **Warum `kind FULL`?** Konsistent zu Stufe 1: SQLMesh erzeugt im Hintergrund eine physische Tabelle und legt im Virtual Layer (`sqlmesh__dev`) eine View darauf an.
 * **Warum `LOWER(TRIM(bmi_category)) NOT IN ('normal', 'normal weight')`?** Schließt beide erwarteten Normalgewichts-Labels aus und fängt zugleich abweichende Groß-/Kleinschreibung oder versehentliche Leerzeichen ab.
 
