@@ -29,3 +29,17 @@ Die heruntergeladene `results.csv` wurde als `football_results.csv` unter `~/git
 ```bash
 cd ~/git/sqlmesh
 head -n 5 data/raw/football_results.csv
+```
+
+## 5. Pipeline (5 Stufen)
+
+Kann sich noch ändern ist der erste Entwurf
+
+```text
+raw.football_results (50.093 Zeilen)
+ └─ 1. football_matches_modern (match_date >= 2000-01-01, Scores NOT NULL)
+     └─ 2. football_competitive_matches (TRIM, ohne Friendly)
+         └─ 3. football_match_outcomes (goal_diff, total_goals, match_outcome)
+             └─ 4. football_team_match_rows (UNION ALL Heim- & Auswärtssicht)
+                 └─ 5. football_team_wins (GROUP BY team: Siege, Tore, Punkte)
+```                 
