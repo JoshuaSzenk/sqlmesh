@@ -50,13 +50,13 @@ raw.football_results (50.093 Zeilen)
 ## 1. Umsetzung Stufe 1: `football_matches_modern`
 
 ### Was gemacht wurde und wieso
-Für die erste Stufe wurde die Datei `models/football_matches_modern.sql` in VS Code im Ordner `models/` angelegt.
+Für die erste Stufe wurde die Datei `models/kaggle-football-results/football_matches_modern.sql` in VS Code im Ordner `models/kaggle-football-results/` angelegt.
 
-* **Warum als Datei in `models/` und nicht in pgAdmin?** Der `MODEL (...)`-Block am Anfang ist SQLMesh-Syntax und kein reines PostgreSQL. SQLMesh liest alle `.sql`-Dateien aus `models/` ein, baut daraus den Abhängigkeitsgraphen und legt die Objekte in der Datenbank an.
+* **Warum als Datei in `models/kaggle-football-results/` und nicht in pgAdmin?** Der `MODEL (...)`-Block am Anfang ist SQLMesh-Syntax und kein reines PostgreSQL. SQLMesh liest alle `.sql`-Dateien aus `models/` ein, baut daraus den Abhängigkeitsgraphen und legt die Objekte in der Datenbank an.
 * **Warum `kind FULL`?** SQLMesh berechnet die Stufe vollständig, speichert im Hintergrund eine physische Tabelle und legt im Virtual Layer (`sqlmesh__dev`) eine View darauf an.
 * **Warum `match_date >= DATE '2000-01-01'` und `NOT NULL`-Checks?** Schirmt die Pipeline von historischen Sonderfällen ab und stellt sicher, dass nur Spiele mit vorhandenen Toren (`home_score`, `away_score`) in die nächsten Stufen gehen.
 
-### Code: `models/football_matches_modern.sql`
+### Code: `models/kaggle-football-results/football_matches_modern.sql`
 
 ```sql
 MODEL (
@@ -83,14 +83,14 @@ WHERE match_date >= DATE '2000-01-01'
 ## 2. Umsetzung Stufe 2: `football_competitive_matches`
 
 ### Was gemacht wurde und wieso
-Für die zweite Stufe wurde die Datei `models/football_competitive_matches.sql` im Ordner `models/` angelegt.
+Für die zweite Stufe wurde die Datei `models/kaggle-football-results/football_competitive_matches.sql` im Ordner `models/kaggle-football-results/` angelegt.
 
 * **Warum als eigenes Model auf `sqlmesh.football_matches_modern`?** So bleibt die Bereinigungs- und Filterlogik im DAG sauber getrennt: Stufe 2 baut direkt auf den bereits modernen Partien aus Stufe 1 auf und wiederholt deren Filter nicht.
 * **Warum `kind FULL`?** Konsistent zu Stufe 1: SQLMesh erzeugt im Hintergrund eine physische Tabelle und legt im Virtual Layer (`sqlmesh__dev`) eine View darauf an.
 * **Warum `TRIM(...)` und `AS`?** `TRIM` entfernt führende und nachfolgende Leerzeichen in den Textspalten (`home_team`, `away_team`, `tournament`, `city`, `country`). Da ein Funktionsaufruf kein reiner Spaltenname mehr ist, sorgt `AS` dafür, dass die Spaltennamen im Ergebnis erhalten bleiben.
 * **Warum `WHERE TRIM(tournament) <> '' AND LOWER(TRIM(tournament)) <> 'friendly'`?** Filtert leere Turniernamen sowie Freundschaftsspiele (unabhängig von Groß-/Kleinschreibung) heraus, sodass nur Pflichtspiele übrig bleiben.
 
-### Code: `models/football_competitive_matches.sql`
+### Code: `models/kaggle-football-results/football_competitive_matches.sql`
 
 ```sql
 MODEL (
@@ -116,13 +116,13 @@ WHERE TRIM(tournament) <> ''
 ## 3. Umsetzung Stufe 3: `football_match_outcomes`
 
 ### Was gemacht wurde und wieso
-Für die dritte Stufe wurde die Datei `models/football_results/football_match_outcomes.sql` angelegt.
+Für die dritte Stufe wurde die Datei `models/kaggle-football-results/football_match_outcomes.sql` angelegt.
 
 * **Warum als eigenes Model auf `sqlmesh.football_competitive_matches`?** So bleibt die Ableitung des Spielausgangs sauber von den Filter- und Bereinigungsschritten (Stufe 1 und 2) getrennt. Die Zeilenanzahl bleibt unverändert bei rund `17.6 k rows`.
 * **Warum `kind FULL`?** Konsistent zu den vorherigen Stufen: SQLMesh speichert eine physische Tabelle im Hintergrund und aktualisiert die View im Virtual Layer (`sqlmesh__dev`).
 * **Warum `CASE WHEN ... THEN ... ELSE ... END AS match_outcome`?** Die Spielausgänge werden direkt anhand von `home_score` und `away_score` in drei eindeutige Kategorien (`HOME_WIN`, `AWAY_WIN`, `DRAW`) übersetzt. Das macht die spätere Auswertung pro Team (Stufe 4 und 5) deutlich lesbarer und fehlerärmer.
 
-### Code: `models/football_results/football_match_outcomes.sql`
+### Code: `models/kaggle-football-results/football_match_outcomes.sql`
 
 ```sql
 MODEL (

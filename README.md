@@ -9,15 +9,20 @@ Referenz: [SQLMesh Documentation](https://sqlmesh.readthedocs.io/en/stable/)
 ```text
 sqlmesh/
 ├── docs/
-│   └── dataset-hochladen.md
-│   └── get-started.md
-│   └── kaggle-dataset-aufgabe.md
+│   ├── dataset-hochladen.md
+│   ├── get-started.md
+│   ├── kaggle-dataset-aufgabe.md
 │   └── kaggle-football-results-dataset.md
 ├── models/
-│   ├── sqlmesh_age_over_29.sql
-│   ├── sqlmesh_filter_good_sleep_quality.sql
-│   ├── sqlmesh_filter_non_normal_bmi.sql
-│   └── sqlmesh_occupation_counts.sql
+│   ├── kaggle-football-results/
+│   │   ├── football_competitive_matches.sql
+│   │   ├── football_match_outcomes.sql
+│   │   └── football_matches_modern.sql
+│   └── kaggle-sleep-health-and-lifestyle/
+│       ├── sqlmesh_age_over_29.sql
+│       ├── sqlmesh_filter_good_sleep_quality.sql
+│       ├── sqlmesh_filter_non_normal_bmi.sql
+│       └── sqlmesh_occupation_counts.sql
 ├── audits/
 ├── logs/
 ├── macros/
