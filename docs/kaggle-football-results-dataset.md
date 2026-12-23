@@ -6,6 +6,7 @@ Dokumentation des Imports und der SQLMesh-Pipeline im Repository `sqlmesh` (Stan
 
 * [1. Umsetzung Stufe 1: `football_matches_modern`](#1-umsetzung-stufe-1-football_matches_modern)
 * [2. Umsetzung Stufe 2: `football_competitive_matches`](#2-umsetzung-stufe-2-football_competitive_matches)
+* [3. Umsetzung Stufe 3: `football_match_outcomes`](#3-umsetzung-stufe-3-football_match_outcomes)
 
 ---
 
@@ -110,4 +111,39 @@ SELECT
 FROM sqlmesh.football_matches_modern
 WHERE TRIM(tournament) <> ''
   AND LOWER(TRIM(tournament)) <> 'friendly';
+```
+
+## 3. Umsetzung Stufe 3: `football_match_outcomes`
+
+### Was gemacht wurde und wieso
+Für die dritte Stufe wurde die Datei `models/football_results/football_match_outcomes.sql` angelegt.
+
+* **Warum als eigenes Model auf `sqlmesh.football_competitive_matches`?** So bleibt die Ableitung des Spielausgangs sauber von den Filter- und Bereinigungsschritten (Stufe 1 und 2) getrennt. Die Zeilenanzahl bleibt unverändert bei rund `17.6 k rows`.
+* **Warum `kind FULL`?** Konsistent zu den vorherigen Stufen: SQLMesh speichert eine physische Tabelle im Hintergrund und aktualisiert die View im Virtual Layer (`sqlmesh__dev`).
+* **Warum `CASE WHEN ... THEN ... ELSE ... END AS match_outcome`?** Die Spielausgänge werden direkt anhand von `home_score` und `away_score` in drei eindeutige Kategorien (`HOME_WIN`, `AWAY_WIN`, `DRAW`) übersetzt. Das macht die spätere Auswertung pro Team (Stufe 4 und 5) deutlich lesbarer und fehlerärmer.
+
+### Code: `models/football_results/football_match_outcomes.sql`
+
+```sql
+MODEL (
+  name sqlmesh.football_match_outcomes,
+  kind FULL
+);
+
+SELECT
+  match_date,
+  home_team,
+  away_team,
+  home_score,
+  away_score,
+  tournament,
+  city,
+  country,
+  neutral,
+  CASE
+    WHEN home_score > away_score THEN 'HOME_WIN'
+    WHEN away_score > home_score THEN 'AWAY_WIN'
+    ELSE 'DRAW'
+  END AS match_outcome
+FROM sqlmesh.football_competitive_matches;
 ```
