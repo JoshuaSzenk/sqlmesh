@@ -15,14 +15,14 @@ Wie in `dataset-hochgeladen.md` dokumentiert, wurde das Dataset `raw.sleep_healt
 ## Ziel der Aufgabe
 Anstelle eines einzelnen `SELECT`-Statements soll ein mehrstufiges Modell in SQLMesh aufgebaut werden, bei der jeder Filter- bzw. Auswertungsschritt ein eigenes Model bildet und auf dem Ergebnis der vorherigen Stufe aufbaut.
 
-## Geplante Pipeline (4 Stufen)
+## Pipeline (4 Stufen)
 
 ```text
 raw.sleep_health_lifestyle (374 Zeilen)
-  └── 1. Alter > 30 (Staging / Basis-Filter)
-        └── 2. BMI Category nicht Normal / Normal Weight
-              └── 3. Quality of Sleep <= 4
-                    └── 4. Occupation auswerten (Anzahl verbleibender Berufe)
+  └── 1. Alter > 29 / ab 30 Jahren (sqlmesh_age_over_29)
+        └── 2. BMI Category nicht Normal / Normal Weight (filter_non_normal_bmi)
+              └── 3. Quality of Sleep >= 6 (filter_good_sleep_quality)
+                    └── 4. Occupation auswerten (occupation_counts)
 ```
 
 ## 1. Umsetzung Stufe 1: `sqlmesh_age_over_29`
