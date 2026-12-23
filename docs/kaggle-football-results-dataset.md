@@ -7,6 +7,7 @@ Dokumentation des Imports und der SQLMesh-Pipeline im Repository `sqlmesh` (Stan
 * [1. Umsetzung Stufe 1: `football_matches_modern`](#1-umsetzung-stufe-1-football_matches_modern)
 * [2. Umsetzung Stufe 2: `football_competitive_matches`](#2-umsetzung-stufe-2-football_competitive_matches)
 * [3. Umsetzung Stufe 3: `football_match_outcomes`](#3-umsetzung-stufe-3-football_match_outcomes)
+* [4. Umsetzung Stufe 4: `football_team_matches`](#4-umsetzung-stufe-4-football_team_matches)
 
 ---
 
@@ -147,3 +148,59 @@ SELECT
   END AS match_outcome
 FROM sqlmesh.football_competitive_matches;
 ```
+
+## 4. Umsetzung Stufe 4: `football_team_matches`
+
+### Was gemacht wurde und wieso
+Für die vierte Stufe wurde die Datei `models/kaggle-football-results/football_team_matches.sql` angelegt.
+
+* **Warum `UNION ALL`?** Ein Spiel hat immer zwei beteiligte Teams (`home_team` und `away_team`). Mit `UNION ALL` wird jede Partie aus `sqlmesh.football_match_outcomes` in zwei Zeilen aufgelöst – einmal aus Sicht des Heimteams (`is_home = TRUE`) und einmal aus Sicht des Auswärtsteams (`is_home = FALSE`). Die Zeilenanzahl verdoppelt sich dadurch exakt von `17.6 k` auf `35.2 k rows`.
+* **Warum `UNION ALL` statt `UNION`?** `UNION` würde nach Duplikaten suchen und die Abfrage unnötig verlangsamen. Da die beiden Abfragen durch `is_home` (`TRUE` vs. `FALSE`) ohnehin eindeutig voneinander getrennt sind, ist `UNION ALL` schneller und sauberer.
+* **Warum `goals_for`, `goals_against` und `result`?** Die Tore und Spielausgänge (`HOME_WIN`, `AWAY_WIN`, `DRAW`) werden jeweils aus Perspektive des betrachteten Teams (`team`) normalisiert zu `WIN`, `LOSS` oder `DRAW`. So lässt sich in Stufe 5 ohne komplexe `CASE`-Unterscheidungen direkt nach `team` aggregieren.
+* **Warum `kind FULL`?** Konsistent zu den vorherigen Stufen: SQLMesh speichert eine physische Tabelle im Hintergrund und aktualisiert die View im Virtual Layer (`sqlmesh__dev`).
+
+### Code: `models/kaggle-football-results/football_team_matches.sql`
+
+```sql
+MODEL (
+  name sqlmesh.football_team_matches,
+  kind FULL
+);
+
+SELECT
+  match_date,
+  tournament,
+  city,
+  country,
+  neutral,
+  home_team AS team,
+  away_team AS opponent,
+  TRUE AS is_home,
+  home_score AS goals_for,
+  away_score AS goals_against,
+  CASE
+    WHEN match_outcome = 'HOME_WIN' THEN 'WIN'
+    WHEN match_outcome = 'AWAY_WIN' THEN 'LOSS'
+    ELSE 'DRAW'
+  END AS result
+FROM sqlmesh.football_match_outcomes
+
+UNION ALL
+
+SELECT
+  match_date,
+  tournament,
+  city,
+  country,
+  neutral,
+  away_team AS team,
+  home_team AS opponent,
+  FALSE AS is_home,
+  away_score AS goals_for,
+  home_score AS goals_against,
+  CASE
+    WHEN match_outcome = 'AWAY_WIN' THEN 'WIN'
+    WHEN match_outcome = 'HOME_WIN' THEN 'LOSS'
+    ELSE 'DRAW'
+  END AS result
+FROM sqlmesh.football_match_outcomes;
