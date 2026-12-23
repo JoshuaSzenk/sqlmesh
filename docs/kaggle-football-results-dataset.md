@@ -5,6 +5,7 @@ Dokumentation des Imports und der SQLMesh-Pipeline im Repository `sqlmesh` (Stan
 ## Inhaltsverzeichnis
 
 * [1. Umsetzung Stufe 1: `football_matches_modern`](#1-umsetzung-stufe-1-football_matches_modern)
+* [2. Umsetzung Stufe 2: `football_competitive_matches`](#2-umsetzung-stufe-2-football_competitive_matches)
 
 ---
 
@@ -76,4 +77,37 @@ FROM raw.football_results
 WHERE match_date >= DATE '2000-01-01'
   AND home_score IS NOT NULL
   AND away_score IS NOT NULL;
-````
+```
+
+## 2. Umsetzung Stufe 2: `football_competitive_matches`
+
+### Was gemacht wurde und wieso
+Für die zweite Stufe wurde die Datei `models/football_competitive_matches.sql` im Ordner `models/` angelegt.
+
+* **Warum als eigenes Model auf `sqlmesh.football_matches_modern`?** So bleibt die Bereinigungs- und Filterlogik im DAG sauber getrennt: Stufe 2 baut direkt auf den bereits modernen Partien aus Stufe 1 auf und wiederholt deren Filter nicht.
+* **Warum `kind FULL`?** Konsistent zu Stufe 1: SQLMesh erzeugt im Hintergrund eine physische Tabelle und legt im Virtual Layer (`sqlmesh__dev`) eine View darauf an.
+* **Warum `TRIM(...)` und `AS`?** `TRIM` entfernt führende und nachfolgende Leerzeichen in den Textspalten (`home_team`, `away_team`, `tournament`, `city`, `country`). Da ein Funktionsaufruf kein reiner Spaltenname mehr ist, sorgt `AS` dafür, dass die Spaltennamen im Ergebnis erhalten bleiben.
+* **Warum `WHERE TRIM(tournament) <> '' AND LOWER(TRIM(tournament)) <> 'friendly'`?** Filtert leere Turniernamen sowie Freundschaftsspiele (unabhängig von Groß-/Kleinschreibung) heraus, sodass nur Pflichtspiele übrig bleiben.
+
+### Code: `models/football_competitive_matches.sql`
+
+```sql
+MODEL (
+  name sqlmesh.football_competitive_matches,
+  kind FULL
+);
+
+SELECT
+  match_date,
+  TRIM(home_team) AS home_team,
+  TRIM(away_team) AS away_team,
+  home_score,
+  away_score,
+  TRIM(tournament) AS tournament,
+  TRIM(city) AS city,
+  TRIM(country) AS country,
+  neutral
+FROM sqlmesh.football_matches_modern
+WHERE TRIM(tournament) <> ''
+  AND LOWER(TRIM(tournament)) <> 'friendly';
+```
